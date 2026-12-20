@@ -1,1 +1,1 @@
-window.CFG={"salt":"njwWQ+lpyGNh1BGYU9j1QQ==","iv":"TxN/7WoGOtEF6yAf","ct":"90xyv7RmRU2+r8iKusThbUudpmK/mCxItOo7bz9YKro+PR8CbD4pt30Qdn+W6XvfbEaMp0advC7wvWP4iDsPFcZYdN3aUCESK1Dv0x/5ez8PRqImvDR8Gc1KxvVhkwj0+HYHcfEXdhDDhv7vSQ=="};
+window.CFG={"salt":"NPhqf/aeUnPvyyJ8oOMXTA==","iv":"2oCLWab26mD4VX8x","ct":"+To8ALnad9M22ker7MX9cbzAVAYvVjqg98hMCkaytAjiyDCQ+HgklUridhXU/0KWUg1+6IqiKPQSi00haIciahHA+TzUJLebWLR0gc2gkKKrLvMZdzPOTpyQATiLi4aHVgn7+w5h+qVw3GgkDA=="};
