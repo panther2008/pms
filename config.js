@@ -1,1 +1,0 @@
-window.CFG={"salt":"nMZj/5wOt94AzummjoyQTQ==","iv":"rxW73BByLWK0TUJm","ct":"SfsV1ueip8jxTMUkXqeEvx+O8nVcX0q6gf13cIqSgRTN6BZTlG9aeEC5zcWlP8qArhwvDE0NY+hk7UqHEi2ZgNwqfL68Ih9kGIpzK3ZoKI3Fa3LJQnBhULxvF1hLRptcC6UHM5oBncr0UayGzw=="};
