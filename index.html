@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dharaiya Toys Stock</title>
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#2a2018;--mut:#7a6d60;--acc:#c98b4a;--ok:#2e7d32;--err:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1814;--card:#2a231d;--ink:#f2ebe0;--mut:#a99c8d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.hide{display:none!important}
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6d9b0,#c98b4a 55%,#7a4a22);padding:20px}
+.box{background:#fffdf8;color:#2a2018;border-radius:24px;padding:32px 26px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px #0005}
+.box .e{font-size:56px;animation:b 2s infinite}
+@keyframes b{50%{transform:translateY(-8px) rotate(6deg)}}
+.box h2{margin:6px 0 2px}.box p{margin:0 0 16px;color:#7a6d60;font-size:14px}
+.box input{width:100%;padding:14px;font-size:24px;text-align:center;letter-spacing:8px;border:2px solid #c98b4a;border-radius:14px;background:#fff;color:#2a2018}
+.box .go{width:100%;margin-top:14px;padding:13px;font-size:17px;border-radius:14px}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#msg{min-height:20px;font-size:13px;color:var(--err);margin-top:8px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 12px;border-bottom:1px solid #0002;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:18px;margin:0}
+#st{font-size:13px;color:var(--mut)}
+#q{width:100%;margin-top:8px;padding:12px;font-size:17px;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--ink)}
+#info{font-size:12px;color:var(--mut);margin-top:4px}
+main{padding:8px 12px 60px;max-width:760px;margin:auto}
+.r{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:8px 10px;margin:6px 0}
+.r.h{display:none}
+.m{flex:1;min-width:0}
+.n{font-weight:600;font-size:15px}
+.c{font-size:12px;color:var(--mut)}
+.r input{width:80px;padding:10px;font-size:17px;text-align:center;border:1px solid #0004;border-radius:8px;background:var(--bg);color:var(--ink)}
+button{border:0;background:var(--acc);color:#fff;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer}
+button.ed{background:transparent;color:var(--ink);padding:6px;font-size:18px}
+dialog{border:0;border-radius:16px;padding:18px;width:92%;max-width:360px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+dialog input{width:100%;padding:10px;font-size:16px;border:1px solid #0004;border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:16px}.row button{flex:1}
+.del{background:var(--err)}.can{background:#888}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box" id="lbox"><div class="e">🧸</div><h2>Dharaiya Toys</h2><p>Enter password</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <button class="go" id="unlock">Unlock</button><div id="msg"></div></div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="top"><h1>🧸 Dharaiya Toys Stock</h1><span><span id="st"></span> <button id="add">＋ Add</button></span></div>
+  <input id="q" type="search" placeholder="Search name or code… (D02001, drum, rattle)" autocomplete="off">
+  <div id="info"></div>
+</header>
+<main id="list"></main>
+</div>
+
+<dialog id="dlg">
+  <b id="dt">Product</b>
+  <label>Code</label><input id="fc">
+  <label>Name</label><input id="fn">
+  <label>Price (Rs)</label><input id="fp" inputmode="decimal">
+  <div class="row"><button id="fs">Save</button><button class="del" id="fd">Delete</button><button class="can" id="fx">Cancel</button></div>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+const OWNER='panther2008',REPO='pms',FILE='data.json';
+const DEFAULT=`D01001|Apple Shape Teether|48
+D01002|Cloud Shape Teether|48
+D01003|Fish Shape Teether|48
+D01004|Heart Shape Teether|48
+D01005|Rabbit Shape Teether|48
+D01006|Sparrow Shape Teether|48
+D01007|Triangle Shape Teether|48
+D01008|Apple Shape Rattle|57
+D01009|Fish Shape Rattle|57
+D01010|Heart Shape Rattle|57
+D01011|Sparrow Shape Rattle|57
+D01012|U Shape Rattle|57
+D01013|Teddy Shape Rattle|65
+D01014|Dumbbell Shape Rattle|62
+D02001|Hot Car (Multicolor)|175
+D02002|Sport Car (Multicolor)|145
+D02003|Joker Drum Car|270
+D02004|Pepa Pai Drum Car|270
+D02005|Cock Drum Car|270
+D02006|Bear Drum Car|270
+D02007|Frog Drum Car|270
+D02008|Bunny Drum Car|270
+D02009|Zebra Pull Along Toy|190
+D02010|Frog Pull Along Toy|190
+D02011|Butterfly Pull Along Toy|190
+D02012|Duck Pull Along Toy|190
+D02013|Hane Pull Along Toy|190
+D02014|Vintage Car|125
+D02015|Snail (Multicolor)|175
+D02016|Engine|250
+D02017|Horse|140
+D02018|Elephant|140
+D02019|Frogg|170
+D02020|Open Zeep|235
+D02021|Tank|235
+D02022|4 Road Roller|235
+D02023|3 Wheel Roller|235
+D02024|Tractor Trolly|270
+D02025|3 Dabba Magnet Train|205
+D02026|4 Dabba Magnet Train|250
+D02027|3 Dabba Train|180
+D02028|4 Dabba Train|240
+D02029|123 Hook Train|275
+D02030|Smile (Multicolor)|70
+D02031|Pinjara (Multicolor)|70
+D02032|10 Bell Rattle|60
+D02033|CN Tik Tik (Multicolor)|50
+D02034|Ball 1 (Multicolor)|95
+D02035|Ball 0 (Multicolor)|95
+D02036|Spring (Multicolor)|70
+D02037|IN Tik Tik (Multicolor)|65
+D02038|D (Multicolor)|90
+D02039|Damaru (Multicolor)|70
+D02040|Kir Kir|80
+D02041|Gada Rattle 7.5"|90
+D02042|Gada Rattle 8.5"|110
+D02043|Spring Giraffe|70
+D02044|Shiv Damaru S|36
+D02045|Shiv Damaru M|46
+D02046|Shiv Damaru B|55
+D02047|Oreo|28
+D02048|Xylo Box|215
+D02049|Xylo Small|95
+D02050|Xylo Big|170
+D02051|Cradle Hanging|215
+D02052|Dancing Joker|110
+D02053|Chakla Small|34
+D02054|Yoyo|55
+D02055|Lattu|95
+D02056|Color Pencil|120
+D02057|Triangle Chess Game|120
+D02058|Elephant Puzzle|160
+D02059|Cow Puzzle|160
+D02060|Giraffe Puzzle|160
+D02061|Butterfly Puzzle|160
+D02062|4" OXO|26
+D02063|6" OXO|34
+D02064|8" OXO|55
+D02065|Jacob Ladder|125
+D02066|Zenga (Small)|110
+D02067|Zenga (Medium)|145
+D02068|Zenga (Large)|180
+D02069|Snake Cube|70
+D02070|Hammer Case|265
+D02071|Magnetic Board|660
+D02072|Shut The Box|430
+D02073|Wooden Walker|755
+D02074|Frogg Magnetic Maze|155
+D02075|Tortoise Magnetic Maze|155
+D02076|Owl Magnetic Maze|155
+D02077|Magnetic Maze (Bird)|155
+D02078|Magnetic Maze (Blue)|155
+D02079|Magnetic Maze (Duck)|155
+D02080|Magnetic Maze (Snail)|155
+D02081|Magnetic Maze (Star)|155
+D02082|Magnetic Maze (Bee)|155
+D02083|Magnetic Maze (Ladybug)|155
+D02084|Magnetic Maze (Strawberry)|155
+D02085|Magnetic Maze (Hedgehog)|155
+D02086|Animal Puzzle|170
+D02087|Vehicle Puzzle|170
+D02088|Multiply Puzzle|370
+D02089|Crazy Face Puzzle|155
+D02090|Shape 123 Puzzle|125
+D02091|Kitchen Set|160
+D02092|Giraffe Puzzle|160
+D02093|Shape ABCD Puzzle|150
+D02094|5" Maze Game|90
+D02095|5" Square Maze|90
+D02096|Honey Spoon|36
+D02097|Spoon|8
+D02098|10" Roti Dish|325
+D02099|12" Roti Dish|480
+D02100|Spice Box|420
+D02101|Belan Jadu|70
+D02102|Belan Medium|42
+D02103|9" Patli|175
+D02104|10" Patli|200
+D02105|Casserole|530
+D02106|Casserole|530
+D02107|Casserole|530
+D02108|Sindur Dabbi Big|95
+D02109|Sindur Dabbi Small|80
+D02110|3 Bowl Set|295
+D02111|9" Thali Set|420
+D02112|Kum Kum Dabbi 2"|42
+D02113|Kum Kum Dabbi 2.5"|48
+D02114|Kum Kum Dabbi 3"|65
+D02115|Wooden Pattar|420
+D02116|Neem Comb|36
+D02117|Neem Comb|36
+D02118|Neem Comb|36
+D02119|Scalp Massager (Mango)|115
+D02120|12x8" Tray|420
+D02121|Gun (4 Pcs Set)|3000
+D02122|Hair Stick|24
+D02123|Scalp Massager (Beech)|130
+D02124|15x10" Tray|770
+D02125|Vijyasar Small Glass|145
+D02126|Vijyasar Big Glass|205
+D02127|Jamun Glass|155
+D02128|10x10 Puja Chowki|215
+D02129|Sinhasan Small|125
+D02130|6x6 Hathi Dry Fruit Box|160
+D02131|8x5 Puja Chowki|95
+D02132|12x8 Puja Chowki|190
+D02133|1 No Sinhasan|70
+D02134|5x5 Puja Chowki|90
+D02135|4x4 Jewellery Box|95
+D02136|7x5 Jewellery Box|130`.split('\n').map(l=>{const [c,n,p]=l.split('|');return{id:c,c,n,p,q:''}});
+
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b2s=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const s2b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function mkKey(pw,salt){
+  const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encr(k,t){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(t));return{iv:b2s(iv),ct:b2s(ct)}}
+async function decr(k,o){return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:s2b(o.iv)},k,s2b(o.ct)))}
+const api=f=>`https://api.github.com/repos/${OWNER}/${REPO}/contents/${f}`;
+
+let key=null,token='',items=[],sha=null,pending={},saving=false,timer=null,lastSig='',needRender=false,rows=[];
+
+/* ---------- start ---------- */
+if(!window.CFG){$('#msg').textContent='config.js missing'}
+else if(sessionStorage.pw){login(sessionStorage.pw,true)}
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')login($('#pw').value)});
+$('#unlock').onclick=()=>login($('#pw').value);
+
+async function login(pw,silent){
+  $('#msg').textContent='';
+  try{
+    key=await mkKey(pw,s2b(CFG.salt));
+    token=await decr(key,CFG);
+  }catch(e){
+    sessionStorage.removeItem('pw');
+    if(!silent){$('#msg').textContent='Wrong password';const b=$('#lbox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#pw').value=''}
+    return;
+  }
+  sessionStorage.pw=pw;
+  $('#lock').classList.add('hide');$('#app').classList.remove('hide');
+  await load();
+}
+
+/* ---------- GitHub data ---------- */
+const hdr=()=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json'});
+const setSt=(t,c)=>{const e=$('#st');e.textContent=t;e.style.color=c||''};
+function overlay(list){
+  const map=new Map(list.map(x=>[x.id,x]));
+  for(const id in pending){const v=JSON.parse(pending[id]);if(v===null)map.delete(id);else map.set(id,v)}
+  return [...map.values()];
+}
+async function load(){
+  try{
+    const res=await fetch(api(FILE)+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+    let remote;
+    if(res.status===404){sha=null;remote=DEFAULT;DEFAULT.forEach(x=>pending[x.id]=JSON.stringify(x));queueSave()}
+    else if(res.ok){const j=await res.json();sha=j.sha;remote=JSON.parse(await decr(key,JSON.parse(atob(j.content.replace(/\n/g,''))))).items}
+    else throw new Error(res.status);
+    items=overlay(remote);
+    if(!Object.keys(pending).length)setSt('✓ synced','var(--ok)');
+  }catch(e){setSt('⚠ load error '+e.message,'var(--err)')}
+  refresh();
+}
+function queueSave(){clearTimeout(timer);timer=setTimeout(save,900)}
+async function save(){
+  if(saving){queueSave();return}
+  saving=true;setSt('saving…');
+  try{
+    for(let t=0;t<4;t++){
+      const snap={...pending};
+      const payload=JSON.stringify(await encr(key,JSON.stringify({items})));
+      const body={message:'stock update',content:btoa(payload)};
+      if(sha)body.sha=sha;
+      const res=await fetch(api(FILE),{method:'PUT',headers:hdr(),body:JSON.stringify(body)});
+      if(res.ok){
+        sha=(await res.json()).content.sha;
+        for(const k in snap)if(pending[k]===snap[k])delete pending[k];
+        setSt('✓ saved','var(--ok)');break;
+      }
+      if(res.status===409||res.status===422){
+        const g=await fetch(api(FILE)+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+        if(g.ok){const j=await g.json();sha=j.sha;items=overlay(JSON.parse(await decr(key,JSON.parse(atob(j.content.replace(/\n/g,''))))).items)}
+        else sha=null;
+        continue;
+      }
+      throw new Error(res.status);
+    }
+  }catch(e){setSt('⚠ save error '+e.message,'var(--err)')}
+  saving=false;
+  if(Object.keys(pending).length&&!timer)queueSave();
+}
+const stage=it=>{pending[it.id]=JSON.stringify(it);setSt('✎ …');queueSave()};
+const unstage=id=>{pending[id]='null';setSt('✎ …');queueSave()};
+
+/* ---------- UI ---------- */
+const list=$('#list');
+const sig=()=>JSON.stringify(items.map(i=>[i.id,i.c,i.n,i.p]));
+function refresh(){
+  const s=sig();
+  if(s!==lastSig){
+    if(list.contains(document.activeElement)){needRender=true;updVals();info();return}
+    lastSig=s;render();
+  }else updVals();
+  info();
+}
+list.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!list.contains(document.activeElement)){needRender=false;refresh()}},50));
+function updVals(){rows.forEach(x=>{const it=items.find(i=>i.id===x.id);if(it&&document.activeElement!==x.i)x.i.value=it.q||''})}
+function render(){
+  items.sort((a,b)=>a.c.localeCompare(b.c,undefined,{numeric:true}));
+  list.innerHTML='';rows=[];
+  items.forEach(it=>{
+    const id=it.id,r=document.createElement('div');r.className='r';
+    r.innerHTML='<div class="m"><div class="n"></div><div class="c"></div></div>';
+    r.querySelector('.n').textContent=it.n;
+    r.querySelector('.c').textContent=it.c+(it.p!==''&&it.p!=null?'  ·  Rs '+it.p:'');
+    const i=document.createElement('input');i.type='text';i.inputMode='numeric';i.placeholder='0';i.value=it.q||'';
+    const sel=()=>setTimeout(()=>i.setSelectionRange(0,i.value.length),0);
+    i.addEventListener('focus',sel);i.addEventListener('click',sel);i.addEventListener('mouseup',e=>e.preventDefault());
+    i.addEventListener('input',()=>{
+      i.value=i.value.replace(/\D/g,'');
+      const cur=items.find(x=>x.id===id);if(!cur)return;
+      cur.q=i.value;stage(cur);info();
+    });
+    const b=document.createElement('button');b.className='ed';b.textContent='✏️';b.onclick=()=>openDlg(id);
+    r.append(i,b);list.appendChild(r);
+    rows.push({r,i,id,k:(it.c+' '+it.n).toLowerCase()});
+  });
+  filter();
+}
+function filter(){
+  const w=$('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  rows.forEach(x=>x.r.classList.toggle('h',!w.every(t=>x.k.includes(t))));info();
+}
+$('#q').addEventListener('input',filter);
+$('#q').addEventListener('focus',e=>e.target.select());
+function info(){
+  const t=items.reduce((a,x)=>a+(parseInt(x.q)||0),0);
+  const v=rows.filter(x=>!x.r.classList.contains('h')).length;
+  $('#info').textContent=`${v}/${items.length} products • Total qty: ${t}`;
+}
+
+/* add / edit / delete */
+let editId=null;const dlg=$('#dlg');
+function openDlg(id){
+  editId=id;const it=items.find(x=>x.id===id)||{c:'',n:'',p:''};
+  $('#dt').textContent=id?'Edit product':'Add product';
+  $('#fc').value=it.c;$('#fn').value=it.n;$('#fp').value=it.p||'';
+  $('#fd').classList.toggle('hide',!id);dlg.showModal();
+}
+$('#add').onclick=()=>openDlg(null);
+$('#fx').onclick=()=>dlg.close();
+$('#fs').onclick=()=>{
+  const c=$('#fc').value.trim(),n=$('#fn').value.trim(),p=$('#fp').value.trim();
+  if(!c||!n){alert('Code and Name required');return}
+  if(editId){const it=items.find(x=>x.id===editId);Object.assign(it,{c,n,p});stage(it)}
+  else{const it={id:'n'+Date.now(),c,n,p,q:''};items.push(it);stage(it)}
+  dlg.close();lastSig='';refresh();
+};
+$('#fd').onclick=()=>{
+  if(!confirm('Delete this product?'))return;
+  items=items.filter(x=>x.id!==editId);unstage(editId);dlg.close();lastSig='';refresh();
+};
+
+/* live sync */
+setInterval(()=>{
+  if(token&&document.visibilityState==='visible'&&!saving&&!Object.keys(pending).length&&!list.contains(document.activeElement)&&!dlg.open)load();
+},8000);
+document.addEventListener('visibilitychange',()=>{if(token&&document.visibilityState==='visible'&&!saving&&!Object.keys(pending).length)load()});
+</script>
+</body>
+</html>
